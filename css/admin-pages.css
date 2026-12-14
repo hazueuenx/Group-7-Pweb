@@ -1,0 +1,167 @@
+/* Tambahan untuk halaman Lowongan, Kuesioner, Pengguna & Perusahaan.
+   Dimuat setelah admin.css. */
+
+/* Toolbar di atas tabel */
+.panel-toolbar {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.panel-toolbar .form-control,
+.panel-toolbar .form-select,
+.panel-toolbar .input-group-text {
+  border-radius: 10px;
+  border-color: var(--line);
+}
+.panel-toolbar .input-group .form-control {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.panel-toolbar .input-group .input-group-text {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  background: #fff;
+  color: #64748b;
+}
+.filter-select {
+  width: auto;
+  min-width: 140px;
+}
+.search-box {
+  min-width: 240px;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+.panel-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: #475569;
+  font-size: 0.92rem;
+}
+
+/* Sel tabel dengan teks panjang */
+.table td.cell-wrap {
+  white-space: normal;
+  min-width: 280px;
+  max-width: 480px;
+}
+.cell-hint {
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+/* Badge tambahan */
+.badge-menunggu {
+  background: #fef3c7;
+  color: #b4530a;
+}
+.badge-terverifikasi {
+  background: #dcfce7;
+  color: #15803d;
+}
+.badge-ditolak,
+.badge-diblokir {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.badge-role {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+.badge-role.role-admin {
+  background: var(--navy);
+  color: #fff;
+}
+.badge-role.role-perusahaan {
+  background: #fef3c7;
+  color: #92400e;
+}
+.badge-ya {
+  background: #dcfce7;
+  color: #15803d;
+}
+.badge-tidak {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Avatar inisial */
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #e0e7ff;
+  color: var(--primary);
+  font-weight: 800;
+}
+.avatar.company {
+  border-radius: 12px;
+  background: #fff7ed;
+  color: #b4530a;
+}
+
+/* Tab pill */
+.tabs-pill {
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem 0;
+}
+.tabs-pill .nav-link {
+  color: #475569;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+}
+.tabs-pill .nav-link.active {
+  background: var(--primary);
+  color: #fff;
+}
+.tabs-pill .nav-link .count {
+  opacity: 0.75;
+  font-weight: 500;
+  margin-left: 0.35rem;
+}
+
+/* Form di dalam modal */
+.modal-content {
+  border: 0;
+  border-radius: 18px;
+}
+.modal .form-control,
+.modal .form-select {
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  border-color: var(--line);
+}
+.modal .form-label {
+  font-weight: 600;
+}
+.modal .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0.6rem 1.2rem;
+}
+
+/* Switch status di tabel */
+.form-switch .form-check-input {
+  width: 2.6em;
+  height: 1.4em;
+  cursor: pointer;
+}
+.form-switch .form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Keadaan kosong */
+.empty-state {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #64748b;
+}
+.empty-state i {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
