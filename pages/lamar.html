@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lamar Frontend Developer · JobPortal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link href="../css/form.css" rel="stylesheet" />
+  </head>
+  <body class="wizard-page">
+    <main class="container py-4 py-md-5">
+      <div class="wizard mx-auto">
+        <!-- Header -->
+        <div
+          class="d-flex justify-content-between align-items-start gap-3 px-4 py-4 border-bottom"
+        >
+          <div>
+            <p class="small fw-semibold text-muted-jp mb-1">
+              Melamar ke PT Nusantara Digital
+            </p>
+            <h1 class="h4 mb-0">Frontend Developer</h1>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline-jp btn-icon"
+            data-bs-toggle="modal"
+            data-bs-target="#exitModal"
+            aria-label="Tutup kuesioner"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <form
+          id="apply-form"
+          method="post"
+          enctype="multipart/form-data"
+          novalidate
+          data-endpoint="apply"
+        >
+          <input type="hidden" name="csrf_token" value="" />
+          <input type="hidden" name="job_id" value="1" />
+
+          <div id="wizard-body">
+            <div class="px-4 pt-4">
+              <ol class="stepper" aria-label="Langkah kuesioner">
+                <li class="is-active" aria-current="step">
+                  <span class="bar"></span
+                  ><span class="d-flex align-items-center gap-2"
+                    ><span class="dot">1</span
+                    ><span class="label">Data diri</span></span
+                  >
+                </li>
+                <li>
+                  <span class="bar"></span
+                  ><span class="d-flex align-items-center gap-2"
+                    ><span class="dot">2</span
+                    ><span class="label"
+                      >Pengalaman &amp; pendidikan</span
+                    ></span
+                  >
+                </li>
+                <li>
+                  <span class="bar"></span
+                  ><span class="d-flex align-items-center gap-2"
+                    ><span class="dot">3</span
+                    ><span class="label">Pertanyaan lowongan</span></span
+                  >
+                </li>
+              </ol>
+            </div>
+
+            <fieldset class="wizard-step p-4 d-flex flex-column gap-3">
+              <legend class="h5 fw-heavy mb-1">Data diri</legend>
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="first_name" class="form-label">Nama depan</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="first_name"
+                    name="first_name"
+                    autocomplete="given-name"
+                    required
+                  />
+                  <div class="invalid-feedback">Nama depan wajib diisi.</div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="last_name" class="form-label"
+                    >Nama belakang</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="last_name"
+                    name="last_name"
+                    autocomplete="family-name"
+                  />
+                </div>
+                <div class="col-sm-6">
+                  <label for="birth_date" class="form-label"
+                    >Tanggal lahir</label
+                  >
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="birth_date"
+                    name="birth_date"
+                    required
+                  />
+                  <div class="invalid-feedback">Tanggal lahir wajib diisi.</div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="city" class="form-label">Kota asal</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="city"
+                    name="city"
+                    placeholder="Contoh: Semarang"
+                    required
+                  />
+                  <div class="invalid-feedback">Kota asal wajib diisi.</div>
+                </div>
+                <div class="col-12">
+                  <label for="phone" class="form-label">Nomor telepon</label>
+                  <input
+                    type="tel"
+                    class="form-control"
+                    id="phone"
+                    name="phone"
+                    placeholder="08xx xxxx xxxx"
+                    pattern="^(\+62|0)[0-9]{8,13}$"
+                    autocomplete="tel"
+                    required
+                  />
+                  <div class="invalid-feedback">
+                    Gunakan format 08xx atau +62.
+                  </div>
+                </div>
+              </div>
+              <div
+                class="form-check agree-box m-0 d-flex align-items-start gap-2"
+              >
+                <input
+                  class="form-check-input flex-shrink-0 m-0 mt-1"
+                  type="checkbox"
+                  id="agree"
+                  name="agree_terms"
+                  value="1"
+                  required
+                />
+                <label class="form-check-label small" for="agree">
+                  Saya menyetujui <a href="#">Syarat &amp; Ketentuan</a> serta
+                  pemrosesan data pribadi saya untuk keperluan rekrutmen.
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="wizard-step p-4 d-flex flex-column gap-3 d-none">
+              <legend class="h5 fw-heavy mb-1">
+                Pengalaman dan pendidikan
+              </legend>
+              <div>
+                <label for="education" class="form-label"
+                  >Pendidikan terakhir</label
+                >
+                <select
+                  class="form-select"
+                  id="education"
+                  name="education"
+                  required
+                >
+                  <option value="">Pilih pendidikan</option>
+                  <option value="SMA/SMK">SMA / SMK</option>
+                  <option value="D3">D3 / Diploma</option>
+                  <option value="S1">S1 / Sarjana</option>
+                  <option value="S2">S2 / Magister</option>
+                </select>
+                <div class="invalid-feedback">Pilih pendidikan terakhir.</div>
+              </div>
+              <div>
+                <label for="experience" class="form-label"
+                  >Pengalaman kerja</label
+                >
+                <textarea
+                  class="form-control"
+                  id="experience"
+                  name="experience"
+                  placeholder="Tulis posisi, perusahaan, dan lama bekerja"
+                ></textarea>
+              </div>
+              <div>
+                <label for="skills" class="form-label">Keahlian</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="skills"
+                  name="skills"
+                  placeholder="Contoh: React, JavaScript, Figma"
+                  required
+                />
+                <div class="form-text">Pisahkan dengan koma.</div>
+                <div class="invalid-feedback">Isi minimal satu keahlian.</div>
+              </div>
+            </fieldset>
+
+            <fieldset class="wizard-step p-4 d-flex flex-column gap-3 d-none">
+              <legend class="h5 fw-heavy mb-1">Pertanyaan lowongan</legend>
+              <div>
+                <label for="motivation" class="form-label"
+                  >Kenapa kamu tertarik dengan posisi ini?</label
+                >
+                <textarea
+                  class="form-control"
+                  id="motivation"
+                  name="motivation"
+                  required
+                ></textarea>
+                <div class="invalid-feedback">
+                  Ceritakan motivasimu singkat saja.
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="expected_salary" class="form-label"
+                    >Ekspektasi gaji (per bulan)</label
+                  >
+                  <div class="input-group has-validation">
+                    <span class="input-group-text">Rp</span>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="expected_salary"
+                      name="expected_salary"
+                      min="0"
+                      step="100000"
+                      required
+                    />
+                    <div class="invalid-feedback">Isi ekspektasi gaji.</div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="start_date" class="form-label"
+                    >Bisa mulai kerja</label
+                  >
+                  <select
+                    class="form-select"
+                    id="start_date"
+                    name="availability"
+                    required
+                  >
+                    <option value="segera">Segera</option>
+                    <option value="2_minggu">Dalam 2 minggu</option>
+                    <option value="1_bulan">Dalam 1 bulan</option>
+                  </select>
+                </div>
+              </div>
+              <div class="cv-field">
+                <span class="form-label d-block">Unggah CV</span>
+                <label for="cv" class="dropzone">
+                  <i
+                    class="bi bi-cloud-arrow-up fs-2 text-primary"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="d-block fw-bold text-primary mt-1"
+                    >Pilih file</span
+                  >
+                  <span class="d-block small text-muted-jp" id="cv-name"
+                    >PDF atau DOCX, maksimal 5 MB</span
+                  >
+                </label>
+                <input
+                  type="file"
+                  class="visually-hidden"
+                  id="cv"
+                  name="cv"
+                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  required
+                />
+                <div class="invalid-feedback" id="cv-feedback">
+                  Unggah CV dalam format PDF atau DOCX.
+                </div>
+              </div>
+            </fieldset>
+
+            <div
+              class="wizard-footer d-flex flex-wrap justify-content-between align-items-center gap-3 px-4 py-3"
+            >
+              <span class="small text-muted-jp d-flex align-items-center gap-2">
+                <i
+                  class="bi bi-check2-circle text-success"
+                  aria-hidden="true"
+                ></i
+                >Kemajuan tersimpan otomatis
+              </span>
+              <div class="d-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-outline-jp px-4"
+                  id="btn-back"
+                  disabled
+                >
+                  Kembali
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary px-4"
+                  id="btn-next"
+                  disabled
+                >
+                  Lanjut
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="apply-success"
+            class="text-center px-4 py-5 d-none"
+            role="status"
+            tabindex="-1"
+          >
+            <span class="success-icon mb-3"
+              ><i class="bi bi-check-lg" aria-hidden="true"></i
+            ></span>
+            <h2 class="h3 mb-2">Lamaran berhasil terkirim</h2>
+            <p class="text-muted-jp mx-auto mb-4" style="max-width: 440px">
+              Lamaranmu untuk Frontend Developer di PT Nusantara Digital sudah
+              tercatat. Kami kabari lewat email kalau ada perkembangan.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <a href="detail.html" class="btn btn-primary px-4">Selesai</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <div
+      class="modal fade"
+      id="exitModal"
+      tabindex="-1"
+      aria-labelledby="exitModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 p-2">
+          <div class="modal-body">
+            <h2 class="h5 fw-heavy mb-2" id="exitModalLabel">
+              Keluar dari lamaran?
+            </h2>
+            <p class="text-muted-jp mb-0">
+              Jawabanmu sudah tersimpan. Kamu bisa melanjutkan dari langkah
+              terakhir kapan saja.
+            </p>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button
+              type="button"
+              class="btn btn-outline-jp px-3"
+              data-bs-dismiss="modal"
+            >
+              Lanjut mengisi
+            </button>
+            <a href="detail.html" class="btn btn-danger px-3">Keluar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
