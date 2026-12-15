@@ -30,7 +30,7 @@ if ($role === 'perusahaan') {
     $checkComp = db()->prepare('SELECT id FROM companies WHERE LOWER(email) = LOWER(?) LIMIT 1');
     $checkComp->execute([$email]);
     if (!$checkComp->fetch()) {
-        $insComp = db()->prepare("INSERT INTO companies (name, email, status) VALUES (?, ?, 'aktif')");
+        $insComp = db()->prepare("INSERT INTO companies (name, email, industry, city, status) VALUES (?, ?, '-', '-', 'terverifikasi')");
         $insComp->execute([$name, $email]);
     }
 }
