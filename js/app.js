@@ -369,10 +369,53 @@ const CONFIG = {
             .map((q) => {
               const req = Number(q.is_required) === 1 ? "required" : "";
               const label = `${q.text}${req ? " *" : ""}`;
+              const id = `q_${q.id}`;
+              const name = `answers[${q.id}]`;
+              if (q.type === "select" || q.type === "radio") {
+                const options = q.options || [];
+                const optionHtml = options
+                  .map(
+                    (opt) => `
+                    <option value="${opt}" ${opt === "" ? "selected" : ""}>${opt}</option>`,
+                  )
+                  .join("");
+                return q.type === "select"
+                  ? `
+                    <div>
+                      <label for="${id}" class="form-label">${label}</label>
+                      <select class="form-select" id="${id}" name="${name}" ${req}>
+                        <option value="">Pilih opsi...</option>
+                        ${optionHtml}
+                      </select>
+                      ${req ? '<div class="invalid-feedback">Wajib diisi.</div>' : ""}
+                    </div>`
+                  : `
+                    <div>
+                      <label for="${id}" class="form-label">${label}</label>
+                      ${options
+                        .map(
+                          (opt) => `
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="${name}" value="${opt}" id="${id}_${opt}" ${opt === "" ? "checked" : ""} ${req ? "required" : ""} />
+                          <label class="form-check-label" for="${id}_${opt}">${opt}</label>
+                        </div>`,
+                        )
+                      .join("")}
+                      ${req ? '<div class="invalid-feedback">Wajib diisi.</div>' : ""}
+                    </div>`;
+              } else if (q.type === "textarea") {
+                return `
+                  <div>
+                    <label for="${id}" class="form-label">${label}</label>
+                    <textarea class="form-control" id="${id}" name="${name}" ${req} rows="3"></textarea>
+                    ${req ? '<div class="invalid-feedback">Wajib diisi.</div>' : ""}
+                  </div>`;
+              }
+              // Default to text input
               return `
                 <div>
-                  <label for="q_${q.id}" class="form-label">${label}</label>
-                  <input type="text" class="form-control" id="q_${q.id}" name="answers[${q.id}]" ${req} />
+                  <label for="${id}" class="form-label">${label}</label>
+                  <input type="text" class="form-control" id="${id}" name="${name}" ${req} />
                   ${req ? '<div class="invalid-feedback">Wajib diisi.</div>' : ""}
                 </div>
               `;
