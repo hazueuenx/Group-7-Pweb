@@ -34,7 +34,16 @@
               /></svg></span
           >JobPortal</a
         >
-        <span class="jp-avatar" role="img" aria-label="Akun saya">AP</span>
+        <div class="d-flex align-items-center gap-2">
+          <span id="navUserName" class="text-secondary small"></span>
+          <button
+            id="btnLogout"
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+          >
+            Keluar
+          </button>
+        </div>
       </div>
     </nav>
     <main class="container pt-4">
@@ -107,6 +116,59 @@
     <footer class="jp-footer py-4 mt-5">
       <div class="container">© 2026 JobPortal</div>
     </footer>
+    <script>
+      (async function initFypLogout() {
+        const btnLogout = document.getElementById("btnLogout");
+        const navUserName = document.getElementById("navUserName");
+        if (!btnLogout) return;
+
+        let user = null;
+        try {
+          user = JSON.parse(sessionStorage.getItem("jp-user") || "null");
+        } catch (e) {}
+
+        if (!user) {
+          try {
+            const res = await fetch("../api/auth/me.php", {
+              credentials: "same-origin",
+            });
+            if (res.ok) {
+              const data = await res.json();
+              user = data.user || data.data?.user || null;
+              if (user) {
+                sessionStorage.setItem("jp-user", JSON.stringify(user));
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (user) {
+          if (navUserName && user.name) {
+            navUserName.textContent = user.name;
+            navUserName.classList.remove("d-none");
+          }
+          btnLogout.classList.remove("d-none");
+        }
+
+        async function handleLogout() {
+          btnLogout.disabled = true;
+          try {
+            await fetch("../api/auth/logout.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "same-origin",
+            });
+          } catch (e) {}
+          try {
+            sessionStorage.removeItem("jp-user");
+            localStorage.removeItem("jp-user");
+          } catch (e) {}
+          location.href = "../index.html";
+        }
+
+        btnLogout.addEventListener("click", handleLogout);
+      })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/data.js"></script>
     <script src="../js/detail.js"></script>
