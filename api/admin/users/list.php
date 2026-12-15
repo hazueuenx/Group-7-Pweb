@@ -1,24 +1,21 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../../config.php';
 require_admin();
 
-$in = json_input();
-$id = (int)($in['id'] ?? 0);
-$status = (string)($in['status'] ?? '');
-if ($id <= 0 || !in_array($status, ['aktif', 'diblokir'], true)) {
-    fail('Parameter tidak valid.', 422);
+$pdo = db();
+$users = $pdo->query('SELECT id, name, email, role, joined, status FROM users ORDER BY id DESC')->fetchAll();
+foreach ($users as &$u) {
+    $u['id'] = (int)$u['id'];
 }
 
-$check = db()->prepare('SELECT role FROM users WHERE id = ? LIMIT 1');
-$check->execute([$id]);
-$target = $check->fetch();
-if (!$target) {
-    fail('Pengguna tidak ditemukan.', 404);
-}
-if ($target['role'] === 'admin') {
-    fail('Akun admin tidak dapat diubah statusnya.', 403);
+$companies = $pdo->query("SELECT c.id, c.name, c.industry, c.city, c.email, c.status, COUNT(j.id) AS jobs
+                          FROM companies c
+                          LEFT JOIN jobs j ON j.company_id = c.id
+                          GROUP BY c.id
+                          ORDER BY c.id DESC")->fetchAll();
+foreach ($companies as &$c) {
+    $c['id'] = (int)$c['id'];
+    $c['jobs'] = (int)$c['jobs'];
 }
 
-$stmt = db()->prepare('UPDATE users SET status = ? WHERE id = ?');
-$stmt->execute([$status, $id]);
-respond(['message' => 'Status akun diperbarui.']);
+respond(['users' => $users, 'companies' => $companies]);

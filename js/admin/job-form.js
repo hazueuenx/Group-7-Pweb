@@ -46,7 +46,9 @@ async function initJobForm() {
       }
     } else {
       const compRes = await request("/admin/companies/list.php");
-      fillCompanies(compRes.companies || []);
+      fillCompanies(
+        Array.isArray(compRes) ? compRes : compRes?.companies || [],
+      );
       if (editId) {
         const jobRes = await request(`/admin/jobs/detail.php?id=${editId}`);
         populateForm(jobRes.job);

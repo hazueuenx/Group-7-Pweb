@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../../config.php';
 require_admin();
 
 $jobs = db()->query("SELECT j.id, j.company_id, c.name AS company, j.title, j.type, j.location,

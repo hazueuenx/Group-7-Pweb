@@ -1,5 +1,5 @@
 const USE_DUMMY = false;
-const API = "../../api";
+const API = "../api";
 
 const $ = (id) => document.getElementById(id);
 
@@ -48,16 +48,21 @@ function showAlert(message, type = "success") {
 }
 
 async function request(path, options = {}) {
-  const res = await fetch(API + path, {
+  const cleanBase = String(API || "../../api").replace(/\/+$/, "");
+  const cleanPath = String(path || "").replace(/^\/+/, "");
+  const url = `${cleanBase}/${cleanPath}`;
+
+  const res = await fetch(url, {
     credentials: "same-origin",
     ...options,
   });
-  if (res.status === 401 || res.status === 403) {
-    location.href = "../index.html";
-    throw new Error("Silakan login sebagai admin.");
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message || `Request gagal (${res.status})`);
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || "Permintaan gagal.");
+
   return data;
 }
 
