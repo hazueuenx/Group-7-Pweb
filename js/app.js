@@ -1,11 +1,9 @@
 const CONFIG = {
-  USE_BACKEND: false,
-  ENDPOINTS: {
-    login: "",
-    register: "",
-    apply: "",
-  },
-
+  USE_BACKEND: true,
+  API_BASE: document.currentScript?.src.includes("/js/")
+    ? new URL("..", document.currentScript.src).pathname.replace(/\/$/, "") +
+      "/api"
+    : "./api",
   CV_MAX_MB: 5,
   CV_EXTENSIONS: ["pdf", "docx"],
 };
@@ -13,10 +11,10 @@ const CONFIG = {
 (function () {
   "use strict";
 
-  /* ---------- Util ---------- */
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
   const store = (area) => ({
     get(key) {
       try {
@@ -28,18 +26,15 @@ const CONFIG = {
     set(key, val) {
       try {
         window[area].setItem(key, JSON.stringify(val));
-      } catch (e) {
-        /* abaikan */
-      }
+      } catch (e) {}
     },
     remove(key) {
       try {
         window[area].removeItem(key);
-      } catch (e) {
-        /* abaikan */
-      }
+      } catch (e) {}
     },
   });
+
   const local = store("localStorage");
   const session = store("sessionStorage");
 
@@ -57,7 +52,7 @@ const CONFIG = {
       btn.dataset.originalHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML =
-        '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' +
+        '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>' +
         '<span role="status">' +
         (btn.dataset.loadingText || "Memproses…") +
         "</span>";
@@ -67,13 +62,19 @@ const CONFIG = {
     }
   };
 
-  if (CONFIG.USE_BACKEND) {
-    $$("form[data-endpoint]").forEach((form) => {
-      const url = CONFIG.ENDPOINTS[form.dataset.endpoint];
-      if (url) form.action = url;
+  async function postJson(endpointPath, payload) {
+    const res = await fetch(`${CONFIG.API_BASE}${endpointPath}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload),
     });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Permintaan gagal.");
+    return data;
   }
 
+  // Password confirmation check
   const pass = $("#reg-password");
   const pass2 = $("#reg-password-confirm");
   if (pass && pass2) {
@@ -88,12 +89,14 @@ const CONFIG = {
     pass2.addEventListener("input", check);
   }
 
+  // Tab switcher
   $$("[data-open-tab]").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const trigger = $(link.dataset.openTab);
-      if (trigger && window.bootstrap)
+      if (trigger && window.bootstrap) {
         bootstrap.Tab.getOrCreateInstance(trigger).show();
+      }
     });
   });
   if (location.hash === "#daftar") {
@@ -101,36 +104,61 @@ const CONFIG = {
     if (t && window.bootstrap) bootstrap.Tab.getOrCreateInstance(t).show();
   }
 
+  // Login & Register forms
   $$("form.needs-validation[data-endpoint]").forEach((form) => {
+    const errBox =
+      form.id === "login-form" ? $("#login-error") : $("#register-error");
+    const showErr = (msg) => {
+      if (!errBox) return;
+      errBox.textContent = msg;
+      errBox.classList.toggle("d-none", !msg);
+    };
+
     form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showErr("");
       form.classList.add("was-validated");
       if (!form.checkValidity()) {
-        e.preventDefault();
-        const bad = $(":invalid", form);
-        if (bad) bad.focus();
+        $(":invalid", form)?.focus();
         return;
       }
-      if (CONFIG.USE_BACKEND) return;
 
-      // ---- Mode frontend ----
-      e.preventDefault();
+      const submitBtn = $('[type="submit"]', form);
       const data = formToObject(form);
-      setLoading($('[type="submit"]', form), true);
-      await wait(600);
+      setLoading(submitBtn, true);
 
-      const name =
-        data.full_name || (local.get("jp-profile") || {}).full_name || "";
-      session.set("jp-user", { email: data.email, full_name: name });
-      if (data.full_name)
-        local.set("jp-profile", {
-          email: data.email,
-          full_name: data.full_name,
-        });
+      try {
+        if (!CONFIG.USE_BACKEND) {
+          await wait(500);
+          const name =
+            data.full_name || (local.get("jp-profile") || {}).full_name || "";
+          session.set("jp-user", { email: data.email, full_name: name });
+          if (data.full_name) {
+            local.set("jp-profile", {
+              email: data.email,
+              full_name: data.full_name,
+            });
+          }
+          window.location.href = form.dataset.next || "pages/fyp.html";
+          return;
+        }
 
-      window.location.href = form.dataset.next || "fyp.html";
+        const path =
+          form.dataset.endpoint === "register"
+            ? "/auth/register.php"
+            : "/auth/login.php";
+        const resp = await postJson(path, data);
+        session.set("jp-user", resp.user);
+        window.location.href =
+          resp.redirect || form.dataset.next || "pages/fyp.html";
+      } catch (err) {
+        showErr(err.message);
+        setLoading(submitBtn, false);
+      }
     });
   });
 
+  // Multi-step application wizard
   const wizard = $("#apply-form");
   if (wizard) {
     const steps = $$(".wizard-step", wizard);
@@ -138,7 +166,10 @@ const CONFIG = {
     const btnNext = $("#btn-next");
     const btnBack = $("#btn-back");
     const agree = $("#agree");
-    const jobId = $('[name="job_id"]', wizard).value;
+    const jobInput = $('[name="job_id"]', wizard);
+    const urlJobId = new URLSearchParams(location.search).get("job_id");
+    if (urlJobId && jobInput) jobInput.value = String(Number(urlJobId) || 1);
+    const jobId = jobInput?.value || "1";
     const KEY = "jp-apply-" + jobId;
     let current = 0;
 
@@ -154,6 +185,7 @@ const CONFIG = {
       });
       local.set(KEY, data);
     };
+
     const restore = () => {
       const data = local.get(KEY);
       if (data) {
@@ -166,10 +198,10 @@ const CONFIG = {
         return;
       }
       const user = session.get("jp-user");
-      if (user && user.full_name) {
+      if (user?.full_name && $("#first_name")) {
         const parts = user.full_name.trim().split(/\s+/);
         $("#first_name").value = parts.shift() || "";
-        $("#last_name").value = parts.join(" ");
+        if ($("#last_name")) $("#last_name").value = parts.join(" ");
       }
     };
 
@@ -189,7 +221,7 @@ const CONFIG = {
       const last = current === steps.length - 1;
       btnNext.textContent = last ? "Kirim Lamaran" : "Lanjut";
       btnNext.type = last ? "submit" : "button";
-      btnNext.disabled = current === 0 && !agree.checked;
+      btnNext.disabled = current === 0 && agree && !agree.checked;
     };
 
     const validStep = () => {
@@ -209,6 +241,7 @@ const CONFIG = {
       render();
       wizard.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+
     btnBack.addEventListener("click", () => {
       if (current > 0) {
         current--;
@@ -216,51 +249,66 @@ const CONFIG = {
         render();
       }
     });
-    agree.addEventListener("change", render);
+
+    agree?.addEventListener("change", render);
     wizard.addEventListener("input", save);
     wizard.addEventListener("change", save);
 
     const cv = $("#cv");
     const cvName = $("#cv-name");
-    const cvHint = cvName.textContent;
+    const cvHint = cvName?.textContent || "";
     const cvFeedback = $("#cv-feedback");
-    cv.addEventListener("change", () => {
+    cv?.addEventListener("change", () => {
       const file = cv.files[0];
       let msg = "";
       if (file) {
         const ext = file.name.split(".").pop().toLowerCase();
         if (!CONFIG.CV_EXTENSIONS.includes(ext))
           msg = "Format harus PDF atau DOCX.";
-        else if (file.size > CONFIG.CV_MAX_MB * 1024 * 1024)
+        else if (file.size > CONFIG.CV_MAX_MB * 1024 * 1024) {
           msg = "Ukuran file maksimal " + CONFIG.CV_MAX_MB + " MB.";
+        }
       }
       cv.setCustomValidity(msg);
-      cvName.textContent = file ? file.name : cvHint;
-      cvFeedback.textContent = msg || "Unggah CV dalam format PDF atau DOCX.";
+      if (cvName) cvName.textContent = file ? file.name : cvHint;
+      if (cvFeedback)
+        cvFeedback.textContent = msg || "Unggah CV dalam format PDF atau DOCX.";
     });
 
-    // --- Kirim lamaran ---
     wizard.addEventListener("submit", async (e) => {
-      if (!validStep()) {
-        e.preventDefault();
-        return;
-      }
-      if (CONFIG.USE_BACKEND) {
-        local.remove(KEY);
-        return;
-      }
-
       e.preventDefault();
+      if (!validStep()) return;
+
       setLoading(btnNext, true);
-      await wait(800);
-      local.set("jp-last-application", {
-        submitted_at: new Date().toISOString(),
-        ...formToObject(wizard),
-      });
-      local.remove(KEY);
-      $("#wizard-body").classList.add("d-none");
-      $("#apply-success").classList.remove("d-none");
-      $("#apply-success").focus();
+      try {
+        if (!CONFIG.USE_BACKEND) {
+          await wait(700);
+          local.set("jp-last-application", {
+            submitted_at: new Date().toISOString(),
+            ...formToObject(wizard),
+          });
+        } else {
+          const res = await fetch(
+            `${CONFIG.API_BASE}/applications/create.php`,
+            {
+              method: "POST",
+              credentials: "same-origin",
+              body: new FormData(wizard),
+            },
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok)
+            throw new Error(data.message || "Gagal mengirim lamaran.");
+        }
+        local.remove(KEY);
+        $("#wizard-body")?.classList.add("d-none");
+        const done = $("#apply-success");
+        done?.classList.remove("d-none");
+        done?.focus();
+      } catch (err) {
+        alert(err.message);
+        setLoading(btnNext, false);
+      }
     });
 
     restore();

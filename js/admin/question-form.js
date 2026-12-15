@@ -1,5 +1,3 @@
-// Membutuhkan common.js (USE_DUMMY, $, escapeHtml, request, post, showAlert)
-
 const typeLabel = {
   text: "Teks singkat",
   paragraph: "Paragraf",
@@ -8,40 +6,12 @@ const typeLabel = {
   number: "Angka",
 };
 
-const dummyJobOptions = [
-  { id: 1, title: "Frontend Developer" },
-  { id: 2, title: "UI/UX Designer" },
-  { id: 3, title: "Admin Gudang" },
-  { id: 4, title: "Staf Akuntansi" },
-];
-
-const dummyQuestions = [
-  {
-    id: 1,
-    text: "Berapa gaji yang Anda harapkan per bulan?",
-    type: "number",
-    options: [],
-    job_id: null,
-    required: true,
-    active: true,
-  },
-  {
-    id: 2,
-    text: "Kapan Anda bisa mulai bekerja?",
-    type: "choice",
-    options: ["Segera", "1 bulan lagi", "Lebih dari 1 bulan"],
-    job_id: null,
-    required: true,
-    active: true,
-  },
-];
-
 const params = new URLSearchParams(location.search);
 const editId = params.get("id") ? Number(params.get("id")) : null;
 
 function fillDropdowns(jobs) {
   $("qType").innerHTML = Object.entries(typeLabel)
-    .map(([val, label]) => `<option value="${val}">${label}</option>`)
+    .map(([val, lbl]) => `<option value="${val}">${lbl}</option>`)
     .join("");
 
   $("qJob").innerHTML =
@@ -55,8 +25,7 @@ function fillDropdowns(jobs) {
 }
 
 function toggleOptionsField() {
-  const isChoice = $("qType").value === "choice";
-  $("qOptionsWrap").classList.toggle("d-none", !isChoice);
+  $("qOptionsWrap").classList.toggle("d-none", $("qType").value !== "choice");
 }
 
 function updateCharCount() {
@@ -67,7 +36,7 @@ function populateForm(q) {
   $("qId").value = q.id;
   $("qText").value = q.text || "";
   $("qType").value = q.type || "text";
-  $("qJob").value = q.job_id !== null ? q.job_id : "";
+  $("qJob").value = q.job_id !== null && q.job_id !== undefined ? q.job_id : "";
   $("qOptions").value = Array.isArray(q.options) ? q.options.join("\n") : "";
   $("qRequired").checked = Boolean(q.required);
   $("qActive").checked = Boolean(q.active);
@@ -85,21 +54,19 @@ async function initQuestionForm() {
 
   try {
     if (USE_DUMMY) {
-      fillDropdowns(dummyJobOptions);
-      if (editId) {
-        const q = dummyQuestions.find((item) => Number(item.id) === editId);
-        if (!q) return showAlert("Pertanyaan tidak ditemukan.", "danger");
-        populateForm(q);
-      }
+      fillDropdowns(DUMMY_JOBS);
     } else {
       const data = await request("/admin/questions/list.php");
-      fillDropdowns(data.jobs);
+      fillDropdowns(data.jobs || []);
       if (editId) {
-        const q = data.questions.find((item) => Number(item.id) === editId);
+        const q = (data.questions || []).find(
+          (item) => Number(item.id) === editId,
+        );
         if (!q) return showAlert("Pertanyaan tidak ditemukan.", "danger");
         populateForm(q);
       }
     }
+    updateCharCount();
   } catch (err) {
     showAlert(err.message, "danger");
   }
@@ -152,7 +119,7 @@ $("questionPageForm").addEventListener("submit", async (e) => {
     );
     setTimeout(() => {
       location.href = "questions-manage.html";
-    }, 900);
+    }, 800);
   } catch (err) {
     showAlert(err.message, "danger");
     btn.disabled = false;

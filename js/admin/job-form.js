@@ -1,44 +1,3 @@
-// Membutuhkan common.js (USE_DUMMY, $, escapeHtml, request, post, showAlert)
-
-const dummyCompanies = [
-  { id: 1, name: "PT Nusantara Digital" },
-  { id: 2, name: "Kopi Kita Group" },
-  { id: 3, name: "Sinar Retail" },
-  { id: 4, name: "Bank Mitra Usaha" },
-];
-
-const dummyJobs = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    company_id: 1,
-    type: "Full-time",
-    location: "Surabaya",
-    deadline: "2026-12-31",
-    salary_min: 6000000,
-    salary_max: 9000000,
-    status: "aktif",
-    description:
-      "Mengembangkan antarmuka web responsif menggunakan HTML, CSS, dan JavaScript modern.",
-    requirements: "Minimal pengalaman 1 tahun, memahami REST API dan Git.",
-  },
-  {
-    id: 2,
-    title: "UI/UX Designer",
-    company_id: 2,
-    type: "Remote",
-    location: "Remote",
-    deadline: "2027-01-15",
-    salary_min: 5500000,
-    salary_max: 8000000,
-    status: "aktif",
-    description:
-      "Merancang wireframe, prototipe interaktif, dan design system aplikasi.",
-    requirements:
-      "Menguasai Figma dan memiliki portofolio desain produk digital.",
-  },
-];
-
 const params = new URLSearchParams(location.search);
 const editId = params.get("id") ? Number(params.get("id")) : null;
 
@@ -59,11 +18,11 @@ function populateForm(job) {
   $("jobType").value = job.type || "Full-time";
   $("jobLocation").value = job.location || "";
   $("jobDeadline").value = job.deadline || "";
-  $("jobSalaryMin").value = job.salary_min || "";
-  $("jobSalaryMax").value = job.salary_max || "";
+  $("jobSalaryMin").value = job.salary_min ?? "";
+  $("jobSalaryMax").value = job.salary_max ?? "";
   $("jobStatus").value = job.status || "aktif";
   $("jobDescription").value = job.description || "";
-  $("jobRequirements").value = job.requirements || "";
+  $("jobRequirements").value = job.qualifications ?? job.requirements ?? "";
 }
 
 async function initJobForm() {
@@ -76,17 +35,18 @@ async function initJobForm() {
 
   try {
     if (USE_DUMMY) {
-      fillCompanies(dummyCompanies);
+      fillCompanies([
+        { id: 1, name: "PT Nusantara Digital" },
+        { id: 2, name: "Kopi Kita Group" },
+      ]);
       if (editId) {
-        const job = dummyJobs.find((j) => Number(j.id) === editId);
+        const job = DUMMY_JOBS.find((j) => Number(j.id) === editId);
         if (!job) return showAlert("Data lowongan tidak ditemukan.", "danger");
         populateForm(job);
       }
     } else {
-      // Backend: ambil daftar perusahaan & detail lowongan jika mode edit
       const compRes = await request("/admin/companies/list.php");
-      fillCompanies(compRes.companies);
-
+      fillCompanies(compRes.companies || []);
       if (editId) {
         const jobRes = await request(`/admin/jobs/detail.php?id=${editId}`);
         populateForm(jobRes.job);
@@ -107,12 +67,10 @@ $("jobForm").addEventListener("submit", async (e) => {
     type: $("jobType").value,
     location: $("jobLocation").value.trim(),
     deadline: $("jobDeadline").value,
-    salary_min: $("jobSalaryMin").value
-      ? Number($("jobSalaryMin").value)
-      : null,
-    salary_max: $("jobSalaryMax").value
-      ? Number($("jobSalaryMax").value)
-      : null,
+    salary_min:
+      $("jobSalaryMin").value !== "" ? Number($("jobSalaryMin").value) : null,
+    salary_max:
+      $("jobSalaryMax").value !== "" ? Number($("jobSalaryMax").value) : null,
     status: $("jobStatus").value,
     description: $("jobDescription").value.trim(),
     requirements: $("jobRequirements").value.trim(),
@@ -130,8 +88,8 @@ $("jobForm").addEventListener("submit", async (e) => {
     );
   }
   if (
-    payload.salary_min &&
-    payload.salary_max &&
+    payload.salary_min !== null &&
+    payload.salary_max !== null &&
     payload.salary_min > payload.salary_max
   ) {
     return showAlert(
@@ -160,7 +118,7 @@ $("jobForm").addEventListener("submit", async (e) => {
     );
     setTimeout(() => {
       location.href = "jobs-manage.html";
-    }, 900);
+    }, 800);
   } catch (err) {
     showAlert(err.message, "danger");
     btn.disabled = false;
