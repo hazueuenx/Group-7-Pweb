@@ -221,55 +221,6 @@
             <fieldset class="wizard-step p-4 d-flex flex-column gap-3 d-none">
               <legend class="h5 fw-heavy mb-1">Pertanyaan lowongan</legend>
               <div id="questions-list"></div>
-              <div>
-                <label for="motivation" class="form-label"
-                  >Kenapa kamu tertarik dengan posisi ini?</label
-                >
-                <textarea
-                  class="form-control"
-                  id="motivation"
-                  name="motivation"
-                  required
-                ></textarea>
-                <div class="invalid-feedback">
-                  Ceritakan motivasimu singkat saja.
-                </div>
-              </div>
-              <div class="row g-3">
-                <div class="col-sm-6">
-                  <label for="expected_salary" class="form-label"
-                    >Ekspektasi gaji (per bulan)</label
-                  >
-                  <div class="input-group has-validation">
-                    <span class="input-group-text">Rp</span>
-                    <input
-                      type="number"
-                      class="form-control"
-                      id="expected_salary"
-                      name="expected_salary"
-                      min="0"
-                      step="100000"
-                      required
-                    />
-                    <div class="invalid-feedback">Isi ekspektasi gaji.</div>
-                  </div>
-                </div>
-                <div class="col-sm-6">
-                  <label for="start_date" class="form-label"
-                    >Bisa mulai kerja</label
-                  >
-                  <select
-                    class="form-select"
-                    id="start_date"
-                    name="availability"
-                    required
-                  >
-                    <option value="segera">Segera</option>
-                    <option value="2_minggu">Dalam 2 minggu</option>
-                    <option value="1_bulan">Dalam 1 bulan</option>
-                  </select>
-                </div>
-              </div>
               <div class="cv-field">
                 <span class="form-label d-block">Unggah CV</span>
                 <label for="cv" class="dropzone">
