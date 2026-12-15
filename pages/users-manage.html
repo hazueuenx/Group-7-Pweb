@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pengguna &amp; Perusahaan - JobPortal Admin</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link href="../css/admin.css" rel="stylesheet" />
+    <link href="../css/admin-pages.css" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Topbar khusus mobile -->
+    <header class="topbar d-lg-none d-flex align-items-center gap-3 px-3 py-2">
+      <button
+        class="btn btn-outline-light btn-sm"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#sidebar"
+        aria-label="Buka menu"
+      >
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <strong>JobPortal Admin</strong>
+    </header>
+
+    <div class="d-lg-flex">
+      <aside
+        class="sidebar offcanvas-lg offcanvas-start"
+        tabindex="-1"
+        id="sidebar"
+      >
+        <div class="sidebar-inner d-flex flex-column w-100">
+          <div class="d-flex align-items-center gap-3 px-2 mb-4">
+            <span class="brand-icon"><i class="bi bi-briefcase"></i></span>
+            <div>
+              <div class="brand-name">JobPortal</div>
+              <div class="brand-sub">Panel Admin</div>
+            </div>
+            <button
+              type="button"
+              class="btn-close btn-close-white ms-auto d-lg-none"
+              data-bs-dismiss="offcanvas"
+              data-bs-target="#sidebar"
+              aria-label="Tutup"
+            ></button>
+          </div>
+
+          <nav class="nav flex-column gap-2">
+            <a class="nav-link" href="admin_dashboard.html">Dashboard</a>
+            <a class="nav-link" href="jobs-manage.html">Lowongan</a>
+            <a class="nav-link" href="questions-manage.html">Kuesioner</a>
+            <a
+              class="nav-link active"
+              href="users-manage.html"
+              aria-current="page"
+              >Pengguna &amp; Perusahaan</a
+            >
+          </nav>
+
+          <button
+            type="button"
+            class="nav-link logout mt-auto text-start"
+            id="btnLogout"
+          >
+            <i class="bi bi-box-arrow-left me-2"></i>Keluar
+          </button>
+        </div>
+      </aside>
+
+      <main class="content flex-grow-1">
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"
+        >
+          <div>
+            <h1 class="page-title">Pengguna &amp; Perusahaan</h1>
+            <p class="text-secondary mb-0">
+              Kelola akun pelamar dan verifikasi perusahaan.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-add d-none"
+            id="btnAddCompany"
+          >
+            <i class="bi bi-plus-lg me-2"></i>Tambah Perusahaan
+          </button>
+        </div>
+
+        <div id="alertBox" aria-live="polite"></div>
+
+        <section class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Total pengguna</div>
+              <div class="stat-value" id="statUsers">-</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Pelamar</div>
+              <div class="stat-value" id="statApplicants">-</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Perusahaan terdaftar</div>
+              <div class="stat-value" id="statCompanies">-</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Menunggu verifikasi</div>
+              <div class="stat-value text-pending" id="statPending">-</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <ul class="nav tabs-pill" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link active"
+                id="tabUsers"
+                data-bs-toggle="pill"
+                data-bs-target="#paneUsers"
+                type="button"
+                role="tab"
+                aria-controls="paneUsers"
+                aria-selected="true"
+              >
+                Pengguna<span class="count" id="countUsers"></span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link"
+                id="tabCompanies"
+                data-bs-toggle="pill"
+                data-bs-target="#paneCompanies"
+                type="button"
+                role="tab"
+                aria-controls="paneCompanies"
+                aria-selected="false"
+              >
+                Perusahaan<span class="count" id="countCompanies"></span>
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Tab pengguna -->
+            <div
+              class="tab-pane fade show active"
+              id="paneUsers"
+              role="tabpanel"
+              aria-labelledby="tabUsers"
+              tabindex="0"
+            >
+              <div
+                class="panel-toolbar d-flex flex-wrap align-items-center gap-3"
+              >
+                <div class="input-group search-box">
+                  <span class="input-group-text"
+                    ><i class="bi bi-search"></i
+                  ></span>
+                  <input
+                    type="search"
+                    id="userSearch"
+                    class="form-control"
+                    placeholder="Cari nama atau email"
+                    aria-label="Cari pengguna"
+                  />
+                </div>
+                <div class="d-flex align-items-center gap-2 ms-lg-auto">
+                  <label for="roleFilter" class="text-secondary">Peran</label>
+                  <select id="roleFilter" class="form-select filter-select">
+                    <option value="all">Semua</option>
+                    <option value="pelamar">Pelamar</option>
+                    <option value="perusahaan">Perusahaan</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <label for="userStatusFilter" class="text-secondary"
+                    >Status</label
+                  >
+                  <select
+                    id="userStatusFilter"
+                    class="form-select filter-select"
+                  >
+                    <option value="all">Semua</option>
+                    <option value="aktif">Aktif</option>
+                    <option value="diblokir">Diblokir</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Pengguna</th>
+                      <th>Peran</th>
+                      <th>Terdaftar</th>
+                      <th>Status</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="userTable">
+                    <tr>
+                      <td colspan="5" class="text-center text-secondary py-4">
+                        Memuat data...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="panel-footer" id="userInfo" aria-live="polite"></div>
+            </div>
+
+            <!-- Tab perusahaan -->
+            <div
+              class="tab-pane fade"
+              id="paneCompanies"
+              role="tabpanel"
+              aria-labelledby="tabCompanies"
+              tabindex="0"
+            >
+              <div
+                class="panel-toolbar d-flex flex-wrap align-items-center gap-3"
+              >
+                <div class="input-group search-box">
+                  <span class="input-group-text"
+                    ><i class="bi bi-search"></i
+                  ></span>
+                  <input
+                    type="search"
+                    id="companySearch"
+                    class="form-control"
+                    placeholder="Cari nama, industri, atau kota"
+                    aria-label="Cari perusahaan"
+                  />
+                </div>
+                <div class="d-flex align-items-center gap-2 ms-lg-auto">
+                  <label for="verifyFilter" class="text-secondary"
+                    >Verifikasi</label
+                  >
+                  <select id="verifyFilter" class="form-select filter-select">
+                    <option value="all">Semua</option>
+                    <option value="terverifikasi">Terverifikasi</option>
+                    <option value="menunggu">Menunggu</option>
+                    <option value="ditolak">Ditolak</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Perusahaan</th>
+                      <th>Industri</th>
+                      <th>Kota</th>
+                      <th class="text-end">Lowongan</th>
+                      <th>Verifikasi</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="companyTable">
+                    <tr>
+                      <td colspan="6" class="text-center text-secondary py-4">
+                        Memuat data...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div
+                class="panel-footer"
+                id="companyInfo"
+                aria-live="polite"
+              ></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal tambah / ubah perusahaan -->
+    <div
+      class="modal fade"
+      id="companyModal"
+      tabindex="-1"
+      aria-labelledby="companyModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="companyModalTitle">
+              Tambah perusahaan
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <form id="companyForm" novalidate>
+            <div class="modal-body">
+              <div
+                id="formError"
+                class="alert alert-danger d-none"
+                role="alert"
+              ></div>
+              <input type="hidden" id="cId" />
+
+              <div class="mb-3">
+                <label for="cName" class="form-label">Nama perusahaan</label>
+                <input
+                  type="text"
+                  id="cName"
+                  class="form-control"
+                  maxlength="100"
+                />
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="cIndustry" class="form-label">Industri</label>
+                  <input
+                    type="text"
+                    id="cIndustry"
+                    class="form-control"
+                    maxlength="60"
+                    placeholder="Contoh: Teknologi"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="cCity" class="form-label">Kota</label>
+                  <input
+                    type="text"
+                    id="cCity"
+                    class="form-control"
+                    maxlength="60"
+                  />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="cEmail" class="form-label">Email kontak</label>
+                <input
+                  type="email"
+                  id="cEmail"
+                  class="form-control"
+                  maxlength="100"
+                />
+              </div>
+              <div>
+                <label for="cStatus" class="form-label"
+                  >Status verifikasi</label
+                >
+                <select id="cStatus" class="form-select">
+                  <option value="menunggu">Menunggu</option>
+                  <option value="terverifikasi">Terverifikasi</option>
+                  <option value="ditolak">Ditolak</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-light"
+                data-bs-dismiss="modal"
+              >
+                Batal
+              </button>
+              <button type="submit" class="btn btn-primary" id="btnSaveCompany">
+                Simpan perusahaan
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal konfirmasi -->
+    <div
+      class="modal fade"
+      id="confirmModal"
+      tabindex="-1"
+      aria-labelledby="confirmTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmTitle">Konfirmasi</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body" id="confirmBody"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+              Batal
+            </button>
+            <button type="button" class="btn btn-primary" id="confirmOk">
+              Ya, lanjutkan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/admin/common.js"></script>
+    <script src="../js/admin/users-manage.js"></script>
+  </body>
+</html>

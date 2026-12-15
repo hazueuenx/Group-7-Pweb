@@ -1,0 +1,197 @@
+:root {
+  --navy: #0e1729;
+  --primary: #2246d2;
+  --bg: #f6f7f9;
+  --ink: #0f172a;
+  --line: #e2e8f0;
+  --bs-body-font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Sidebar */
+.topbar {
+  background: var(--navy);
+  color: #fff;
+}
+.sidebar {
+  --bs-offcanvas-width: 280px;
+  --bs-offcanvas-bg: var(--navy);
+  color: #fff;
+}
+.sidebar-inner {
+  background: var(--navy);
+  padding: 1.75rem 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--navy);
+  }
+  .sidebar-inner {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  font-size: 1.3rem;
+}
+.brand-name {
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.brand-sub {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.sidebar .nav-link {
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+}
+.sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.sidebar .nav-link.active {
+  background: var(--primary);
+  color: #fff;
+}
+.sidebar .logout {
+  background: none;
+  border: 0;
+}
+
+/* Konten */
+.content {
+  padding: 2.5rem;
+  min-width: 0;
+}
+.page-title {
+  font-weight: 800;
+  font-size: 2.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: #1b39ac;
+  --bs-btn-hover-border-color: #1b39ac;
+  --bs-btn-active-bg: #1b39ac;
+  --bs-btn-active-border-color: #1b39ac;
+}
+.btn-add {
+  padding: 0.9rem 1.6rem;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.stat-card,
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.stat-card {
+  padding: 1.5rem;
+  height: 100%;
+}
+.stat-label {
+  color: #475569;
+  font-weight: 500;
+}
+.stat-value {
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+.text-pending {
+  color: #b4530a;
+}
+
+.panel {
+  overflow: hidden;
+}
+.panel-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+#statusFilter {
+  width: auto;
+  min-width: 125px;
+  border-radius: 10px;
+}
+
+/* Tabel */
+.table th {
+  background: #f8fafc;
+  color: #475569;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1rem 1.25rem;
+}
+.table td {
+  padding: 1.1rem 1.25rem;
+  border-color: #eef2f7;
+  white-space: nowrap;
+}
+.job-title {
+  font-weight: 700;
+}
+.job-company {
+  color: #475569;
+  font-size: 0.92rem;
+}
+
+.badge-status {
+  border: 0;
+  border-radius: 50rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.badge-aktif {
+  background: #dcfce7;
+  color: #15803d;
+}
+.badge-nonaktif {
+  background: #f1f5f9;
+  color: #475569;
+}
+.badge-ditutup {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.btn-icon:hover {
+  background: #f1f5f9;
+}
