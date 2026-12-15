@@ -6,6 +6,7 @@ $name = trim((string)($in['full_name'] ?? $in['name'] ?? ''));
 $email = trim((string)($in['email'] ?? ''));
 $password = (string)($in['password'] ?? '');
 $confirm = (string)($in['password_confirm'] ?? $password);
+$role = (($in['role'] ?? 'pelamar') === 'perusahaan') ? 'perusahaan' : 'pelamar';
 
 if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
     fail('Lengkapi nama, email valid, dan kata sandi minimal 8 karakter.', 422);
@@ -21,10 +22,22 @@ if ($check->fetch()) {
 }
 
 $hash = password_hash($password, PASSWORD_DEFAULT);
-$stmt = db()->prepare("INSERT INTO users (name, email, password_hash, role, status, joined) VALUES (?, ?, ?, 'pelamar', 'aktif', CURDATE())");
-$stmt->execute([$name, $email, $hash]);
+$stmt = db()->prepare("INSERT INTO users (name, email, password_hash, role, status, joined) VALUES (?, ?, ?, ?, 'aktif', CURDATE())");
+$stmt->execute([$name, $email, $hash, $role]);
 $id = (int)db()->lastInsertId();
 
+if ($role === 'perusahaan') {
+    $checkComp = db()->prepare('SELECT id FROM companies WHERE LOWER(email) = LOWER(?) LIMIT 1');
+    $checkComp->execute([$email]);
+    if (!$checkComp->fetch()) {
+        $insComp = db()->prepare("INSERT INTO companies (name, email, status) VALUES (?, ?, 'aktif')");
+        $insComp->execute([$name, $email]);
+    }
+}
+
 session_regenerate_id(true);
-$_SESSION['user'] = ['id' => $id, 'name' => $name, 'email' => $email, 'role' => 'pelamar'];
-respond(['user' => $_SESSION['user'], 'redirect' => 'pages/fyp.html'], 201);
+$_SESSION['user'] = ['id' => $id, 'name' => $name, 'email' => $email, 'role' => $role];
+$_SESSION['user_id'] = $id;
+
+$redirect = ($role === 'perusahaan') ? 'pages/jobs-manage.html' : 'pages/fyp.html';
+respond(['user' => $_SESSION['user'], 'redirect' => $redirect], 201);

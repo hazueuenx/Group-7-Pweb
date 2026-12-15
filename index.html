@@ -206,22 +206,62 @@
                     name="csrf_token"
                     value=""
                   /><!-- diisi server nanti -->
+
+                  <div>
+                    <span class="form-label d-block">Daftar sebagai</span>
+                    <div
+                      class="btn-group w-100"
+                      role="group"
+                      aria-label="Pilih tipe akun"
+                    >
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="role"
+                        id="role-pelamar"
+                        value="pelamar"
+                        autocomplete="off"
+                        checked
+                        required
+                      />
+                      <label class="btn btn-outline-primary" for="role-pelamar">
+                        <i class="bi bi-person me-1" aria-hidden="true"></i
+                        >Pengguna / Pelamar
+                      </label>
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="role"
+                        id="role-perusahaan"
+                        value="perusahaan"
+                        autocomplete="off"
+                        required
+                      />
+                      <label
+                        class="btn btn-outline-primary"
+                        for="role-perusahaan"
+                      >
+                        <i class="bi bi-building me-1" aria-hidden="true"></i
+                        >Perusahaan
+                      </label>
+                    </div>
+                  </div>
+
                   <div>
                     <label for="reg-name" class="form-label"
-                      >Nama lengkap</label
+                      >Nama lengkap / Perusahaan</label
                     >
                     <input
                       type="text"
                       class="form-control"
                       id="reg-name"
                       name="full_name"
-                      placeholder="Nama sesuai KTP"
+                      placeholder="Nama sesuai KTP atau nama perusahaan"
                       autocomplete="name"
                       required
                     />
-                    <div class="invalid-feedback">
-                      Nama lengkap wajib diisi.
-                    </div>
+                    <div class="invalid-feedback">Nama wajib diisi.</div>
                   </div>
                   <div>
                     <label for="reg-email" class="form-label">Email</label>

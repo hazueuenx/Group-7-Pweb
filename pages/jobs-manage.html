@@ -45,7 +45,7 @@
             <span class="brand-icon"><i class="bi bi-briefcase"></i></span>
             <div>
               <div class="brand-name">JobPortal</div>
-              <div class="brand-sub">Panel Admin</div>
+              <div class="brand-sub" id="panelRoleLabel">Panel Admin</div>
             </div>
             <button
               type="button"
@@ -56,17 +56,28 @@
             ></button>
           </div>
 
-          <nav class="nav flex-column gap-2">
-            <a class="nav-link" href="admin_dashboard.html">Dashboard</a>
+          <nav class="nav flex-column gap-2" id="adminNav">
+            <a
+              class="nav-link"
+              data-menu="dashboard"
+              href="admin_dashboard.html"
+              >Dashboard</a
+            >
             <a
               class="nav-link active"
+              data-menu="jobs"
               href="jobs-manage.html"
               aria-current="page"
               >Lowongan</a
             >
-            <a class="nav-link" href="questions-manage.html">Kuesioner</a>
-            <a class="nav-link" href="users-manage.html"
-              >Pengguna &amp; Perusahaan</a
+            <a
+              class="nav-link"
+              data-menu="questions"
+              href="questions-manage.html"
+              >Kuesioner</a
+            >
+            <a class="nav-link" data-menu="users" href="users-manage.html"
+              >Pengguna & Perusahaan</a
             >
           </nav>
 
@@ -85,8 +96,8 @@
           class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"
         >
           <div>
-            <h1 class="page-title">Lowongan</h1>
-            <p class="text-secondary mb-0">
+            <h1 class="page-title" id="pageHeading">Lowongan</h1>
+            <p class="text-secondary mb-0" id="pageSubheading">
               Cari, ubah status, dan kelola semua lowongan.
             </p>
           </div>
@@ -219,5 +230,48 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/admin/common.js"></script>
     <script src="../js/admin/jobs-manage.js"></script>
+    <script>
+      (async function applyCompanyJobsManageGuard() {
+        let user = null;
+        try {
+          user = JSON.parse(sessionStorage.getItem("jp-user") || "null");
+        } catch (e) {}
+
+        if (!user) {
+          try {
+            const res = await fetch("../api/auth/me.php", {
+              credentials: "same-origin",
+            });
+            if (res.ok) {
+              const data = await res.json();
+              user = data.user || data || null;
+              if (user) sessionStorage.setItem("jp-user", JSON.stringify(user));
+            }
+          } catch (e) {}
+        }
+
+        if (!user || user.role !== "perusahaan") return;
+
+        const panelLabel = document.getElementById("panelRoleLabel");
+        if (panelLabel) panelLabel.textContent = "Panel Perusahaan";
+
+        const heading = document.getElementById("pageHeading");
+        if (heading) heading.textContent = "Lowongan Saya";
+
+        const subheading = document.getElementById("pageSubheading");
+        if (subheading) {
+          subheading.textContent =
+            "Cari, ubah status, dan kelola lowongan dari akun perusahaan Anda.";
+        }
+
+        const hiddenMenus = ["dashboard", "questions", "users"];
+        document.querySelectorAll("#adminNav .nav-link").forEach((link) => {
+          const menu = link.dataset.menu;
+          if (hiddenMenus.includes(menu)) {
+            link.classList.add("d-none");
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

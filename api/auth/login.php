@@ -27,6 +27,13 @@ $_SESSION['user'] = [
     'email' => $user['email'],
     'role' => $user['role'],
 ];
+$_SESSION['user_id'] = (int)$user['id'];
 
-$redirect = $user['role'] === 'admin' ? 'pages/admin_dashboard.html' : 'pages/fyp.html';
+if ($user['role'] === 'admin') {
+    $redirect = 'pages/admin_dashboard.html';
+} elseif ($user['role'] === 'perusahaan') {
+    $redirect = 'pages/jobs-manage.html';
+} else {
+    $redirect = 'pages/fyp.html';
+}
 respond(['user' => $_SESSION['user'], 'redirect' => $redirect]);

@@ -74,6 +74,47 @@ const CONFIG = {
     return data;
   }
 
+  function getRedirectByRole(user) {
+    const role = String(user?.role || "").toLowerCase();
+    if (role === "admin") return "pages/admin_dashboard.html";
+    if (role === "perusahaan") return "pages/jobs-manage.html";
+    return "pages/fyp.html";
+  }
+
+  async function syncSessionUser() {
+    if (!CONFIG.USE_BACKEND) {
+      const cached = session.get("jp-user");
+      return cached
+        ? { user: cached, redirect: getRedirectByRole(cached) }
+        : null;
+    }
+    try {
+      const res = await fetch(`${CONFIG.API_BASE}/auth/me.php`, {
+        credentials: "same-origin",
+      });
+      if (!res.ok) {
+        if (res.status === 401) session.remove("jp-user");
+        return null;
+      }
+      const data = await res.json().catch(() => ({}));
+      const user = data.user || null;
+      if (user && (user.id || user.email)) {
+        session.set("jp-user", user);
+        return {
+          user,
+          redirect: data.redirect || getRedirectByRole(user),
+        };
+      }
+      session.remove("jp-user");
+      return null;
+    } catch (e) {
+      const cached = session.get("jp-user");
+      return cached
+        ? { user: cached, redirect: getRedirectByRole(cached) }
+        : null;
+    }
+  }
+
   // Password confirmation check
   const pass = $("#reg-password");
   const pass2 = $("#reg-password-confirm");
@@ -171,6 +212,7 @@ const CONFIG = {
     if (urlJobId && jobInput) jobInput.value = String(Number(urlJobId) || 1);
     const jobId = jobInput?.value || "1";
     const KEY = "jp-apply-" + jobId;
+    const questionsList = wizard.querySelector("#questions-list");
     let current = 0;
 
     const fields = () =>
@@ -198,8 +240,9 @@ const CONFIG = {
         return;
       }
       const user = session.get("jp-user");
-      if (user?.full_name && $("#first_name")) {
-        const parts = user.full_name.trim().split(/\s+/);
+      const displayName = user?.full_name || user?.name || "";
+      if (displayName && $("#first_name")) {
+        const parts = String(displayName).trim().split(/\s+/);
         $("#first_name").value = parts.shift() || "";
         if ($("#last_name")) $("#last_name").value = parts.join(" ");
       }
@@ -313,5 +356,57 @@ const CONFIG = {
 
     restore();
     render();
+
+    if (questionsList && CONFIG.USE_BACKEND) {
+      fetch(
+        `${CONFIG.API_BASE}/jobs/questions.php?job_id=${encodeURIComponent(jobId)}`,
+        { credentials: "same-origin" },
+      )
+        .then((res) => (res.ok ? res.json() : { questions: [] }))
+        .then((data) => {
+          const items = Array.isArray(data.questions) ? data.questions : [];
+          questionsList.innerHTML = items
+            .map((q) => {
+              const req = Number(q.is_required) === 1 ? "required" : "";
+              const label = `${q.text}${req ? " *" : ""}`;
+              return `
+                <div>
+                  <label for="q_${q.id}" class="form-label">${label}</label>
+                  <input type="text" class="form-control" id="q_${q.id}" name="answers[${q.id}]" ${req} />
+                  ${req ? '<div class="invalid-feedback">Wajib diisi.</div>' : ""}
+                </div>
+              `;
+            })
+            .join("");
+          restore();
+        })
+        .catch(() => {});
+    }
   }
+
+  (async function initAutoSession() {
+    const sessionData = await syncSessionUser();
+    const user = sessionData?.user;
+    if (!user) return;
+
+    const loginForm = $("#login-form");
+    if (loginForm) {
+      const nextUrl =
+        sessionData.redirect ||
+        getRedirectByRole(user) ||
+        loginForm.dataset.next ||
+        "pages/fyp.html";
+      window.location.replace(nextUrl);
+      return;
+    }
+
+    const displayName = user.full_name || user.name || "";
+    if (wizard && $("#first_name") && !$("#first_name").value && displayName) {
+      const parts = String(displayName).trim().split(/\s+/);
+      $("#first_name").value = parts.shift() || "";
+      if ($("#last_name") && !$("#last_name").value) {
+        $("#last_name").value = parts.join(" ");
+      }
+    }
+  })();
 })();

@@ -18,6 +18,13 @@
     />
     <link href="../css/admin.css" rel="stylesheet" />
     <link href="../css/admin-pages.css" rel="stylesheet" />
+    <style>
+      .nav-link.is-role-disabled {
+        opacity: 0.45;
+        pointer-events: none;
+        cursor: not-allowed;
+      }
+    </style>
   </head>
   <body>
     <!-- Topbar khusus mobile -->
@@ -45,7 +52,7 @@
             <span class="brand-icon"><i class="bi bi-briefcase"></i></span>
             <div>
               <div class="brand-name">JobPortal</div>
-              <div class="brand-sub">Panel Admin</div>
+              <div class="brand-sub" id="panelRoleLabel">Panel Admin</div>
             </div>
             <button
               type="button"
@@ -56,16 +63,27 @@
             ></button>
           </div>
 
-          <nav class="nav flex-column gap-2">
-            <a class="nav-link" href="admin_dashboard.html">Dashboard</a>
+          <nav class="nav flex-column gap-2" id="adminNav">
+            <a
+              class="nav-link"
+              data-menu="dashboard"
+              href="admin_dashboard.html"
+              >Dashboard</a
+            >
             <a
               class="nav-link active"
+              data-menu="jobs"
               href="jobs-manage.html"
               aria-current="page"
               >Lowongan</a
             >
-            <a class="nav-link" href="questions-manage.html">Kuesioner</a>
-            <a class="nav-link" href="users-manage.html"
+            <a
+              class="nav-link"
+              data-menu="questions"
+              href="questions-manage.html"
+              >Kuesioner</a
+            >
+            <a class="nav-link" data-menu="users" href="users-manage.html"
               >Pengguna & Perusahaan</a
             >
           </nav>
@@ -122,7 +140,7 @@
                 />
               </div>
 
-              <div class="col-md-5">
+              <div class="col-md-5" id="companyFieldWrap">
                 <label for="jobCompany" class="form-label fw-semibold"
                   >Perusahaan <span class="text-danger">*</span></label
                 >
@@ -259,5 +277,42 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/admin/common.js"></script>
     <script src="../js/admin/job-form.js"></script>
+    <script>
+      (async function applyCompanyJobFormGuard() {
+        let user = null;
+        try {
+          user = JSON.parse(sessionStorage.getItem("jp-user") || "null");
+        } catch (e) {}
+
+        if (!user) {
+          try {
+            const res = await fetch("../api/auth/me.php", {
+              credentials: "same-origin",
+            });
+            if (res.ok) {
+              const data = await res.json();
+              user = data.user || data || null;
+              if (user) sessionStorage.setItem("jp-user", JSON.stringify(user));
+            }
+          } catch (e) {}
+        }
+
+        if (!user || user.role !== "perusahaan") return;
+
+        const panelLabel = document.getElementById("panelRoleLabel");
+        if (panelLabel) panelLabel.textContent = "Panel Perusahaan";
+
+        const disabledMenus = ["dashboard", "questions", "users"];
+        document.querySelectorAll("#adminNav .nav-link").forEach((link) => {
+          const menu = link.dataset.menu;
+          if (disabledMenus.includes(menu)) {
+            link.classList.add("is-role-disabled");
+            link.setAttribute("aria-disabled", "true");
+            link.setAttribute("tabindex", "-1");
+            link.addEventListener("click", (ev) => ev.preventDefault());
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

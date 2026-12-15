@@ -1,7 +1,12 @@
 <?php
 require_once __DIR__ . '/../../config.php';
-require_admin();
 
+$user = $_SESSION['user'] ?? null;
+if (!$user || !in_array($user['role'] ?? '', ['admin', 'perusahaan'], true)) {
+    fail('Akses ditolak.', 403);
+}
+
+$role = $user['role'];
 $in = json_input();
 $id = !empty($in['id']) ? (int)$in['id'] : null;
 $companyId = (int)($in['company_id'] ?? 0);
@@ -16,6 +21,22 @@ $description = trim((string)($in['description'] ?? ''));
 $requirements = trim((string)($in['requirements'] ?? ''));
 $summary = trim((string)($in['summary'] ?? mb_substr($description, 0, 140)));
 
+$pdo = db();
+
+if ($role === 'perusahaan') {
+    $email = trim((string)($user['email'] ?? ''));
+    if ($email === '') {
+        fail('Sesi email pengguna tidak valid.', 401);
+    }
+    $compStmt = $pdo->prepare('SELECT id FROM companies WHERE LOWER(email) = LOWER(?) LIMIT 1');
+    $compStmt->execute([$email]);
+    $comp = $compStmt->fetch();
+    if (!$comp) {
+        fail('Data perusahaan untuk email akun ini belum ditemukan.', 403);
+    }
+    $companyId = (int)$comp['id'];
+}
+
 if ($title === '' || $companyId <= 0 || $location === '' || $deadline === '' || $description === '' || $requirements === '') {
     fail('Data lowongan belum lengkap.', 422);
 }
@@ -23,8 +44,19 @@ if ($salaryMin !== null && $salaryMax !== null && $salaryMin > $salaryMax) {
     fail('Gaji minimum tidak boleh melebihi gaji maksimum.', 422);
 }
 
-$pdo = db();
 if ($id) {
+    if ($role === 'perusahaan') {
+        $ownStmt = $pdo->prepare('SELECT company_id FROM jobs WHERE id = ? LIMIT 1');
+        $ownStmt->execute([$id]);
+        $existingJob = $ownStmt->fetch();
+        if (!$existingJob) {
+            fail('Lowongan tidak ditemukan.', 404);
+        }
+        if ((int)$existingJob['company_id'] !== $companyId) {
+            fail('Anda tidak berhak mengubah lowongan milik perusahaan lain.', 403);
+        }
+    }
+
     $stmt = $pdo->prepare("UPDATE jobs
                           SET company_id = ?, title = ?, type = ?, location = ?, deadline = ?,
                               salary_min = ?, salary_max = ?, status = ?, summary = ?,
