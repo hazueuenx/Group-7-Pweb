@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lamar Frontend Developer · JobPortal</title>
+    <title>Lamar Lowongan · JobPortal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -29,9 +29,9 @@
         >
           <div>
             <p class="small fw-semibold text-muted-jp mb-1">
-              Melamar ke PT Nusantara Digital
+              Melamar ke <span id="job-company">…</span>
             </p>
-            <h1 class="h4 mb-0">Frontend Developer</h1>
+            <h1 class="h4 mb-0" id="job-title">Memuat lowongan…</h1>
           </div>
           <button
             type="button"
@@ -291,7 +291,8 @@
             ></span>
             <h2 class="h3 mb-2">Lamaran berhasil terkirim</h2>
             <p class="text-muted-jp mx-auto mb-4" style="max-width: 440px">
-              Lamaranmu untuk Frontend Developer di PT Nusantara Digital sudah
+              Lamaranmu untuk <span class="job-title-ref">lowongan ini</span>
+              di <span class="job-company-ref">perusahaan</span> sudah
               tercatat. Kami kabari lewat email kalau ada perkembangan.
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
@@ -333,7 +334,40 @@
         </div>
       </div>
     </div>
+    <script>
+      (async () => {
+        const jobId = Number(
+          new URLSearchParams(location.search).get("job_id") || 1,
+        );
+        const titleEl = document.getElementById("job-title");
+        const companyEl = document.getElementById("job-company");
+        document
+          .querySelectorAll('a[href="detail.html"]')
+          .forEach((a) => (a.href = `detail.html?id=${jobId}`));
 
+        try {
+          const res = await fetch(`../api/jobs/detail.php?id=${jobId}`, {
+            credentials: "same-origin",
+          });
+          const data = await res.json();
+          if (!res.ok || !data.job) throw new Error(data.message);
+
+          const { title, company } = data.job;
+          titleEl.textContent = title;
+          companyEl.textContent = company;
+          document.title = `Lamar ${title} · JobPortal`;
+          document
+            .querySelectorAll(".job-title-ref")
+            .forEach((el) => (el.textContent = title));
+          document
+            .querySelectorAll(".job-company-ref")
+            .forEach((el) => (el.textContent = company));
+        } catch (e) {
+          titleEl.textContent = "Lowongan tidak ditemukan";
+          companyEl.textContent = "-";
+        }
+      })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/app.js"></script>
   </body>

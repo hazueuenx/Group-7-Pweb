@@ -14,7 +14,7 @@ $motivation = trim((string)($_POST['motivation'] ?? ''));
 $expectedSalary = max(0, (int)($_POST['expected_salary'] ?? 0));
 $availability = trim((string)($_POST['availability'] ?? 'segera'));
 
-if ($jobId <= 0 || $firstName === '' || $birthDate === '' || $city === '' || $phone === '' || $education === '' || $skills === '' || $motivation === '') {
+if ($jobId <= 0 || $firstName === '' || $birthDate === '' || $city === '' || $phone === '' || $education === '' || $skills === '') {
     fail('Harap lengkapi semua kolom wajib.', 422);
 }
 if (!preg_match('/^(\+62|0)[0-9]{8,13}$/', $phone)) {
